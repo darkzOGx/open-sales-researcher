@@ -1,0 +1,115 @@
+# Company Research Dossier: {{scraped.homepage.title}}
+
+**URL:** {{scraped.url}}
+**Generated:** {{scraped.scrapedAt}}
+
+---
+
+## Executive Summary
+{{analyzed.companyProfile.summary}}
+
+- **Industry:** {{analyzed.companyProfile.industry}}
+- **Stage:** {{analyzed.companyProfile.stage}}
+- **Business Model:** {{analyzed.companyProfile.businessModel}}
+{{#if analyzed.companyProfile.targetCustomer}}
+- **Target Customer:** {{analyzed.companyProfile.targetCustomer}}
+{{/if}}
+
+---
+
+## Pain Points & Challenges
+**Confidence:** {{analyzed.painPoints.confidence}}
+
+{{#each analyzed.painPoints.inferred}}
+- {{this}}
+{{/each}}
+{{#each analyzed.painPoints.evidenceBased}}
+- {{this}}
+{{/each}}
+
+{{#if analyzed.painPoints.painPoints}}
+### Detailed Analysis
+{{#each analyzed.painPoints.painPoints}}
+#### {{pain}}
+- **Evidence:** {{evidence}}
+- **Relevance:** {{relevance}}
+{{/each}}
+{{/if}}
+
+---
+
+## Buying Signals
+**Score:** {{analyzed.buyingSignals.score}}/100
+**Timing:** {{analyzed.buyingSignals.timing}}
+
+{{#each analyzed.buyingSignals.signals}}
+- [{{impact}}] {{signal}} ({{weight}})
+{{/each}}
+
+---
+
+## Outreach Angles
+
+### Personalized Hooks
+{{#each analyzed.outreachAngles.personalized}}
+#### {{hook}}
+- **Connection:** {{connection}}
+- **CTA:** {{cta}}
+
+{{/each}}
+
+---
+
+## Technical Stack
+{{#if enriched.techStack}}
+### Detected Technologies
+{{#each enriched.techStack}}
+- {{this}}
+{{/each}}
+{{/if}}
+
+{{#if analyzed.techStack.infrastructure}}
+### Infrastructure
+{{#each analyzed.techStack.infrastructure}}
+- {{this}}
+{{/each}}
+{{/if}}
+
+---
+
+## Competitive Landscape
+
+### Direct Competitors
+{{#each analyzed.competitors.direct}}
+- **{{name}}**: {{positioning}}
+{{/each}}
+
+### Indirect Competitors
+{{#each analyzed.competitors.indirect}}
+- **{{name}}**: {{category}}
+{{/each}}
+
+---
+
+## Recent News
+{{#each enriched.news}}
+### [{{title}}]({{url}})
+*{{date}} - {{source}}*
+> {{snippet}}
+
+{{/each}}
+
+
+---
+
+<!-- 
+RAW DATA CONTEXT FOR AI ASSISTANTS
+The following data was scraped and enriched by the Open-Sales-Researcher tool.
+Please use this data to populate the empty sections above.
+
+SCRAPED DATA:
+{{json scraped}}
+
+ENRICHED DATA:
+{{json enriched}}
+-->
