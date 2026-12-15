@@ -1,0 +1,6 @@
+web/public
+dist
+node_modules
+.osr
+output
+test-results

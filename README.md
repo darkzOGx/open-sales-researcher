@@ -1,596 +1,254 @@
-# Open-Sales-Researcher
+<p align="center">
+  <img src="web/public/mark.svg" width="60" alt="">
+</p>
 
-<div align="center">
+<h1 align="center">Open Sales Researcher</h1>
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178c6.svg)
-![Node](https://img.shields.io/badge/Node.js-20+-339933.svg)
+<p align="center">
+  <strong>Which accounts are worth a conversation this week?</strong><br>
+  A local research workspace for founders and small B2B sales teams.
+</p>
 
-**Autonomous AI-powered company research for B2B sales teams**
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#product-tour">Product tour</a> ·
+  <a href="#research-your-own-accounts">Import accounts</a> ·
+  <a href="#cli">CLI</a> ·
+  <a href="#data-and-privacy">Privacy</a> ·
+  <a href="#development">Development</a>
+</p>
 
-[Quick Start](#-quick-start) • [AI Assistants](#-get-started-with-ai-assistants) • [Interactive Mode](#-interactive-mode) • [LLM Providers](#-llm-providers) • [Configuration](#%EF%B8%8F-configuration)
+Import a list of companies and tell Open Sales Researcher what you sell. It checks company websites for recent announcements, shows the passage behind each opportunity and helps you decide who to contact, who to watch and what to ask. Research and draft templates work **without an API key**.
 
-</div>
+<p align="center">
+  <a href="docs/account-review.png"><img src="docs/account-review.png" width="100%" alt="Cloud migration account review with Northstar Labs selected, the engineering announcement, a watch match and a question for the Head of Platform"></a>
+</p>
 
----
+## Quick start
 
-## What is Open-Sales-Researcher?
+Install [Node.js](https://nodejs.org/) **24 or newer** with npm. The app uses Node’s built-in SQLite support.
 
-Open-Sales-Researcher is an autonomous agent that takes a company URL and produces a comprehensive research dossier in seconds. It scrapes websites, enriches data from external sources, and uses LLMs to synthesize actionable sales intelligence.
-
-**Input:** `https://acme.com`
-
-**Output:** A structured dossier with company profile, pain points, tech stack, competitors, buying signals, and personalized outreach angles.
-
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Scraper   │────▶│  Enricher   │────▶│  Analyzer   │────▶│   Output    │
-│  (Puppeteer)│     │ (News, Git) │     │    (LLM)    │     │ (MD/JSON)   │
-└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
-```
-
----
-
-## Features
-
-- **Deep Website Scraping** — Extracts homepage, about, pricing, team, careers, and blog
-- **News Enrichment** — Pulls recent news via Tavily API with company-specific filtering
-- **Tech Stack Detection** — Identifies technologies via GitHub analysis and HTML inspection
-- **Social Media Enrichment** — Instagram, TikTok, LinkedIn, Twitter profiles via RapidAPI
-- **LLM-Powered Analysis** — Infers pain points, competitors, and buying signals
-- **Multiple Outputs** — Markdown reports, structured JSON, CRM-ready formats
-- **Provider Agnostic** — Works with OpenAI, Anthropic, Google, Ollama, and more
-- **Universal AI Assistant Support** — Works with any coding assistant (Claude Code, Cursor, Copilot, etc.)
-- **Interactive Mode** — Guided prompts for URL input and options
-
----
-
-## Installation
-
-```bash
-# Clone the repository
+```sh
 git clone https://github.com/darkzOGx/open-sales-researcher.git
 cd open-sales-researcher
-
-# Install dependencies
-npm install
-
-# Copy environment template and add your API keys
-cp .env.example .env
+npm ci
+npm run build
+npm start
 ```
 
-### Prerequisites
+Open [127.0.0.1:4317](http://127.0.0.1:4317) on the same computer. Leave the terminal running. Press `Ctrl+C` to stop the server.
 
-- Node.js 20 or higher
-- Chromium (installed automatically with Puppeteer)
-- At least one LLM provider API key OR a coding assistant (Claude Code, Cursor, etc.)
+## Product tour
 
-### Environment Variables
+Start in **Demo data**. The 12 companies, their announcements and both December 2026 reviews are fictional. After installation you can explore the demo offline. Select a screenshot to see it at full size.
 
-Create a `.env` file with your API keys:
+### What changed at Northstar Labs?
 
-```bash
-# Required for news enrichment
-TAVILY_API_KEY=tvly-...
+The December 7 check found a November 18 update saying Northstar ran 40 services on Amazon ECS. On December 12, the team published a plan to move those services to Kubernetes, with the first cutover in February. The December 14 check moved Northstar from **Watch** to **Pursue** for a seller who helps with cloud migrations.
 
-# LLM Provider (choose one, or use AI assistant mode)
-OPENAI_API_KEY=sk-...
-ANTHROPIC_API_KEY=sk-ant-...
+<p align="center">
+  <a href="docs/sources.png"><img src="docs/sources.png" width="49%" alt="Sources shows the December 12 engineering post, the captured passage and the December 14 check"></a>
+  <a href="docs/history.png"><img src="docs/history.png" width="49%" alt="History compares the earlier ECS description with the new Kubernetes migration plan"></a>
+</p>
 
-# Social Media Enrichment (RapidAPI)
-RAPIDAPI_KEY=your-rapidapi-key
+**Sources** separates the date the company published a statement from the date the app found it. **History** evaluates earlier checks against the current seller profile. The February milestone gives you a reason to ask how the team will choose the first services to move. Budget and interest in outside help are still open questions.
 
-# Optional
-GITHUB_TOKEN=ghp_...
+Try it yourself. Open **Northstar Labs** under **Cloud migration**, select the engineering blog citation, then open **History**. Use the date menu to visit the read-only **Dec 7, 2026** review. Select **Return to latest** to continue.
+
+### What if you sell payroll services?
+
+Switch the seller profile to **Global payroll**. The same research puts Northstar back on **Watch** and brings **Fieldwork** to the top. Its first hires in Spain and Portugal give the Head of People a specific deadline.
+
+<p align="center">
+  <a href="docs/mobile-list.png"><img src="docs/mobile-list.png" width="32%" alt="Narrow account list with Fieldwork and Loomline first under Global payroll"></a>
+  <a href="docs/mobile-payroll.png"><img src="docs/mobile-payroll.png" width="32%" alt="Fieldwork brief with the hiring announcement and a question for the Head of People"></a>
+  <a href="docs/mobile-draft.png"><img src="docs/mobile-draft.png" width="32%" alt="Editable outreach draft beside the source quotation with a Copy draft button"></a>
+</p>
+
+**Draft outreach** suggests a question tied to the announcement. Edit and copy the message before closing the dialog. Edits are temporary and the app never sends messages.
+
+## Research your own accounts
+
+1. **Describe the sale.** Open the profile menu and select **New profile**. Enter your offer and the buyer’s role. Add phrases a company might use, such as `data center exit` or `first employees`. Exclude poor fits with phrases such as `paused new vendor evaluations`. Each list accepts up to 20 phrases of up to 80 characters each. The phrases drive matching, so include the wording you expect to see.
+2. **Preview a list.** Choose **Import accounts**. Paste domains or upload a text file or CSV. Review the new, duplicate and invalid entries before any sites are contacted.
+3. **Start research.** Confirm the import to queue the websites. Open **My accounts** to review results. Demo companies stay separate. Switching profiles reuses the evidence already collected.
+
+<p align="center">
+  <a href="docs/profile.png"><img src="docs/profile.png" width="46%" alt="Cloud migration seller profile with buyer, offer, four signal phrases and two exclusions"></a>
+  <a href="docs/import-preview.png"><img src="docs/import-preview.png" width="46%" alt="Import preview keeps two domains, groups two duplicates and flags localhost as invalid"></a>
+</p>
+
+<details>
+<summary>Try the import preview with a sample CSV</summary>
+
+Save this as `companies.csv` or paste it into the import dialog.
+
+```csv
+website
+linear.app
+www.linear.app/careers
+stripe.com
+https://stripe.com/news
+localhost
 ```
 
----
+In an empty workspace this produces **2 new, 2 duplicates and 1 invalid**. Close the preview to stop here. **Start research** will contact the two public sites.
 
-## Quick Start
+- Use a `domain` or `website` column for a CSV with multiple fields. Only the website column is used.
+- A leading `www.`, paths and queries are removed. Each check starts at the HTTPS homepage. Local hosts, IP addresses and reserved example domains are rejected.
+- The web import accepts up to 500 KB and 1,000 entries, with at most 100 new accounts per import and 300 live accounts in the workspace.
 
-### Option 1: Interactive Mode (Recommended for first-time users)
+</details>
 
-```bash
-npx tsx src/index.ts -i
+## Reading a recommendation
+
+| Priority | What the rules found | What to do next |
+| --- | --- | --- |
+| **Pursue** | The company recently described an action that matches a tracked phrase. | Check the quote and ask which decisions are still open. |
+| **Watch** | No timely match surfaced, or you chose to wait for a specific event. | Name the change that would make a conversation worthwhile. |
+| **Verify** | A date, project owner or source is unclear. The check may be incomplete or two updates may conflict. | Inspect the source and check coverage before acting. |
+| **Skip** | A company statement matches an exclusion. | Review the exclusion if the company changes direction. |
+
+The rules look for a tracked phrase and an action together in an English-language company statement. A positive recommendation requires a publication date within the last **90 days**. The rules check who is taking the action, look for negation and give explicit exclusions priority. An undated statement can still trigger an exclusion.
+
+Use the priority menu to record your own decision. Choose **Automatic** to return to the rules. Manually choosing **Pursue** alone cannot unlock a draft.
+
+## Weekly review
+
+- **Shortlist** holds the accounts you bookmark, whatever their priority. Add context under **Notes**. Bookmarks, notes, watches and manual priorities are specific to the current seller profile.
+- **Set watch** puts an account on hold. A later check can reopen it when a new company statement describes an action involving the exact phrase. The statement must pass the exclusion rules and be dated on or after the most recent check available when you set or changed the watch.
+- **Refresh** in **My accounts** lets you choose **Refresh now** or **Enable weekly refresh** for all imported sites. Weekly checks are off by default. Once enabled, they run every seven days while the server is running and catch up once after downtime. Disable them from the same menu. Removing the final account clears the schedule.
+- **Changes** surfaces new opportunities, new evidence, priority changes and matched watches. Choose **Mark reviewed** in the account menu to clear an item. Repeat checks can also clear a change. Use **History** to look back.
+- **Export CSV** downloads the current view with its search, filters and sort order. Review the file before sharing it. It includes seller notes, watch phrases and any available outreach drafts.
+
+## Research coverage
+
+| Stage | What happens | Where coverage can fall short |
+| --- | --- | --- |
+| Discovery | The reader starts at the homepage and follows selected links on the company domain and known subdomains, including engineering, news and careers. | Unlinked posts, external job boards and content rendered only by JavaScript may be missed. |
+| Retrieval | It checks public HTTPS addresses, redirects and robots rules. Each company gets up to six pages, 16 requests including redirects and policy checks, and a 20-second deadline. | A refusal, timeout or rate limit can leave only part of the site readable. |
+| Evidence | Each page contributes up to 16 passages of up to 500 characters. Linked pages need an unambiguous publication date to support a timely opportunity. | An undated homepage or a page with conflicting dates cannot establish recency. |
+| Comparison | The app compares normalized excerpts against saved checks. | Rewritten announcements can appear new. Similar wording and synonyms can escape exact phrase matching. |
+
+The web queue checks up to three sites at once and resumes after restart. A quiet review only describes the pages the app could read.
+
+## CLI
+
+Run these commands from the project root after building. The CLI and browser share the same database by default.
+
+```sh
+# Offline
+node dist/index.js --help
+node dist/index.js --profiles
+node dist/index.js --demo --profile cloud
+node dist/index.js --demo fieldwork.example --profile payroll
+
+# Live website requests
+node dist/index.js linear.app --verbose
+node dist/index.js -i
+node dist/index.js --input companies.csv --profile cloud --out output
 ```
 
-This starts a guided session that prompts you for the company URL and options.
+Use `--profiles` to find a custom profile ID. Interactive mode accepts comma-separated domains or one domain per line. Submit an empty line to finish. The CLI starts live checks immediately for real domains and CSV input.
 
-### Option 2: Direct URL
+### Reports and exports
 
-```bash
-npx tsx src/index.ts https://stripe.com
-```
+Each run gets a fresh directory. A single-account assistant run produces this layout.
 
-### Option 3: With a Coding Assistant
-
-If you're running inside Claude Code, Cursor, or another AI IDE, the tool uses your assistant for analysis — no additional API key needed.
-
----
-
-## Get Started with AI Assistants
-
-The easiest way to use Open-Sales-Researcher is through an AI coding assistant. No LLM API keys required — your assistant handles the analysis.
-
-### Supported Assistants
-
-- **Claude Code** (Anthropic)
-- **Cursor** (Cursor Inc)
-- **GitHub Copilot** (Microsoft)
-- **Windsurf** (Codeium)
-- **Cline, Aider, Continue** (VS Code extensions)
-- **Amazon Q Developer** (AWS)
-- Any other AI coding assistant that can run terminal commands
-
-### Step-by-Step Guide
-
-1. **Open your AI assistant** in the `open-sales-researcher` directory
-2. **Tell it to run the research command** with your target company URL
-3. **The assistant will automatically:**
-   - Execute the scraping and enrichment phases
-   - Parse the research data from the handoff
-   - Generate comprehensive sales intelligence analysis
-   - Save the analysis and run the final output command
-   - Present you with the completed dossier
-
-### Example Prompts
-
-Copy and paste any of these prompts into your AI assistant:
-
-#### Basic Research Commands
-
-```
-Run npx tsx src/index.ts https://stripe.com
-```
-
-```
-Research https://hubspot.com using the sales researcher tool
-```
-
-```
-Execute the company research tool on https://notion.so
-```
-
-```
-npx tsx src/index.ts https://linear.app
-```
-
-#### Research with Context
-
-```
-I want to research Salesforce as a potential competitor. Run:
-npx tsx src/index.ts https://salesforce.com
-```
-
-```
-We're targeting fintech companies. Research this prospect:
-npx tsx src/index.ts https://plaid.com
-```
-
-```
-Run the sales researcher on https://figma.com and summarize the key outreach angles when done
-```
-
-#### Batch Research
-
-```
-Research these three companies one by one:
-1. npx tsx src/index.ts https://slack.com
-2. npx tsx src/index.ts https://discord.com
-3. npx tsx src/index.ts https://teams.microsoft.com
-
-Summarize the competitive landscape when done.
-```
-
-#### Interactive Mode
-
-```
-Start the interactive sales researcher: npx tsx src/index.ts -i
-```
-
-```
-Run npx tsx src/index.ts -i and help me research multiple companies
-```
-
-### What Happens Behind the Scenes
-
-When you run a research command through your AI assistant:
-
-```
-You: "Run npx tsx src/index.ts https://acme.com"
-                    │
-                    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Phase 1: Tool scrapes website                              │
-│  Phase 2: Tool enriches with news, GitHub, social media    │
-│  Phase 3: Tool outputs handoff data                         │
-└─────────────────────────────────────────────────────────────┘
-                    │
-                    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  AI Assistant automatically:                                │
-│  • Parses the research data                                 │
-│  • Generates analysis (company profile, pain points, etc.)  │
-│  • Saves analysis.json                                      │
-│  • Runs the re-run command                                  │
-└─────────────────────────────────────────────────────────────┘
-                    │
-                    ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Phase 4: Tool generates final dossier.md                   │
-│  Output: Complete sales intelligence report                 │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Tips for Best Results
-
-- **Be specific about your goals** — Tell your assistant what you're looking for (competitor analysis, partnership opportunities, sales outreach)
-- **Ask follow-up questions** — After the dossier is generated, ask your assistant to elaborate on specific sections
-- **Request customization** — Ask for specific outreach email drafts, talking points, or objection handlers based on the research
-- **Batch similar companies** — Research multiple companies in the same industry to identify patterns
-
-### Example Follow-up Prompts
-
-After the dossier is generated, try:
-
-```
-Based on this research, draft a cold email to their VP of Engineering
-```
-
-```
-What are the top 3 pain points I should focus on in my sales pitch?
-```
-
-```
-Compare this company's tech stack to the previous one we researched
-```
-
-```
-Generate 5 personalized LinkedIn connection request messages for their leadership team
-```
-
----
-
-## Interactive Mode
-
-Start an interactive session that guides you through the research process:
-
-```bash
-npx tsx src/index.ts -i
-# or
-npx tsx src/index.ts --interactive
-```
-
-The interactive session will:
-1. Display a welcome banner
-2. Prompt for the company URL (with validation)
-3. Ask about verbose logging
-4. Run the research automatically
-
-```
-============================================================
-  OPEN SALES RESEARCHER
-  Autonomous Sales Intelligence Tool
-============================================================
-
-Welcome! This tool researches companies and generates sales intelligence dossiers.
-
-Enter the company URL to research: stripe.com
-Enable verbose logging? [y/N]: n
-
-Researching https://stripe.com...
-Phase 1: Scraping...
-Phase 2: Enriching...
-Phase 3: Analyzing...
-```
-
----
-
-## AI Assistant Mode
-
-When no LLM API key is configured, the tool enters **Assistant Mode** — designed to work seamlessly with any AI coding assistant.
-
-### How It Works
-
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   Run Tool      │────▶│  AI Assistant   │────▶│  Final Output   │
-│  (Scrape/Enrich)│     │ (Analyze Data)  │     │  (Dossier.md)   │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-```
-
-1. **Research** — Tool scrapes website and enriches with news/GitHub data
-2. **Handoff** — Outputs structured data between `<<<ASSISTANT_HANDOFF_START>>>` markers
-3. **Analysis** — Your AI assistant parses the data and creates analysis JSON
-4. **Re-run** — Tool generates final dossier.md with the analysis
-
-### Works With Any Assistant
-
-No special configuration needed. The tool outputs a universal handoff format that any AI assistant can understand:
-
-- **Claude Code** (Anthropic)
-- **Cursor** (Cursor Inc)
-- **GitHub Copilot** (Microsoft)
-- **Windsurf** (Codeium)
-- **Cline, Aider, Continue** (VS Code extensions)
-- **Amazon Q Developer** (AWS)
-- **Any other AI coding assistant**
-
-### Example Output
-
-When you run the tool without an LLM API key:
-
-```
-Researching https://stripe.com...
-Phase 1: Scraping...
-Phase 2: Enriching...
-Phase 3: Analyzing...
-
-<<<ASSISTANT_HANDOFF_START>>>
-{
-  "action": "ANALYZE_AND_RERUN",
-  "researchData": { ... },
-  "analysisPath": "output/stripe.com/.../analysis.json",
-  "rerunCommand": "npx tsx src/index.ts https://stripe.com --analysis ..."
-}
-<<<ASSISTANT_HANDOFF_END>>>
-
-======================================================================
-AI ASSISTANT: Please analyze the research data above and:
-======================================================================
-1. Create analysis JSON following the schema
-2. Save it to: output/stripe.com/.../analysis.json
-3. Run: npx tsx src/index.ts "https://stripe.com" --analysis "..."
-======================================================================
-```
-
-Your AI assistant will automatically:
-1. Parse the research data from the handoff
-2. Generate comprehensive analysis following the schema
-3. Save the analysis JSON file
-4. Run the re-run command to generate the final dossier
-
----
-
-## CLI Reference
-
-```bash
-npx tsx src/index.ts [url] [options]
-
-Arguments:
-  url                    Target company URL (optional with -i flag)
-
-Options:
-  -i, --interactive      Start interactive session (prompts for URL)
-  -v, --verbose          Enable verbose logging
-  -a, --analysis <file>  Path to analysis JSON file (for AI assistant integration)
-  -V, --version          Output the version number
-  -h, --help             Display help for command
-```
-
-### Examples
-
-```bash
-# Interactive mode (single or batch URLs)
-npx tsx src/index.ts -i
-
-# Direct research
-npx tsx src/index.ts https://stripe.com
-
-# Research with pre-generated analysis (AI assistant workflow)
-npx tsx src/index.ts https://stripe.com --analysis ./analysis.json
-
-# Verbose output
-npx tsx src/index.ts https://stripe.com -v
-```
-
----
-
-## LLM Providers
-
-Open-Sales-Researcher supports all major LLM providers. Choose based on your needs:
-
-| Provider | Best For | Cost | Setup Difficulty |
-|----------|----------|------|------------------|
-| **OpenAI** | Best overall quality | $$ | Easy |
-| **Anthropic** | Complex reasoning | $$ | Easy |
-| **Google Gemini** | Fast + cheap | $ | Easy |
-| **Ollama** | Privacy / Free | Free | Medium |
-| **Groq** | Speed | $ | Easy |
-| **Together AI** | Open models | $ | Easy |
-| **AI Assistant** | No extra API needed | Free | None |
-
-### Using Without an LLM API Key
-
-If no LLM API key is configured, the tool automatically uses "assistant mode" which:
-1. Completes scraping and enrichment
-2. Outputs structured data for your AI coding assistant to analyze
-3. Waits for you to provide analysis via the `--analysis` flag
-
-This allows you to use Claude Code, Cursor, or any AI assistant as your analysis engine.
-
----
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file in the project root:
-
-```bash
-# News Enrichment (Tavily)
-TAVILY_API_KEY=tvly-...
-
-# LLM Providers (set the one you're using)
-OPENAI_API_KEY=sk-...
-ANTHROPIC_API_KEY=sk-ant-...
-GOOGLE_API_KEY=AI...
-
-# Social Media Enrichment (RapidAPI) - enables Instagram, TikTok, LinkedIn, Twitter
-RAPIDAPI_KEY=your-rapidapi-key
-
-# Optional enrichment
-GITHUB_TOKEN=ghp_...
-```
-
-### Social Media Enrichment
-
-When `RAPIDAPI_KEY` is set, the tool automatically enriches company profiles with social media data:
-
-| Platform | Data Retrieved |
-|----------|---------------|
-| **Instagram** | Profile info, follower count, recent posts, engagement metrics |
-| **TikTok** | Profile info, video count, likes, recent videos with view counts |
-| **LinkedIn** | Company profile, industry, employee count, recent posts |
-| **Twitter** | Profile info, tweet count, recent tweets, engagement metrics |
-
-The tool automatically searches for company profiles based on the domain name. You can also specify usernames directly via config.
-
-**RapidAPI Setup:**
-1. Create a free account at [RapidAPI](https://rapidapi.com)
-2. Subscribe to these APIs (free tiers available):
-   - [Instagram Scraper Stable API](https://rapidapi.com/thetechguy32744/api/instagram-scraper-stable-api)
-   - [TikTok Scraper7](https://rapidapi.com/tikwm-tikwm-default/api/tiktok-scraper7)
-   - [LinkedIn API8](https://rapidapi.com/rockapis-rockapis-default/api/linkedin-api8)
-   - [Twitter241](https://rapidapi.com/davethebeast/api/twitter241)
-3. Copy your RapidAPI key and add it to `.env`
-
-### Output Structure
-
-Research outputs are saved to:
-
-```
+```text
 output/
-└── {domain}/
-    └── {timestamp}/
-        ├── data.json           # Full structured data
-        ├── dossier.md          # Formatted report
-        ├── research-data.json  # Raw scrape + enrichment (assistant mode)
-        └── analysis.json       # AI-generated analysis (assistant mode)
+└── <timestamp>-<unique-id>/
+    ├── shortlist.csv
+    └── northstar.example/
+        ├── data.json
+        ├── dossier.md
+        └── analysis.json
 ```
 
----
+| File | Contents |
+| --- | --- |
+| `shortlist.csv` | Accounts in this run marked **Pursue** or bookmarked. The browser’s **Shortlist** shows bookmarks only. |
+| `data.json` | The seller profile, decision, evidence, check history and review state for one account. |
+| `dossier.md` | A readable brief with the reason, available source, uncertainties, next question and any eligible draft. |
+| `analysis.json` | Optional editable template produced by `--assistant` for an eligible account. |
 
-## Sample Output
+<details>
+<summary>Use a writing assistant or edit a draft by hand</summary>
 
-### Dossier (Markdown)
+Generate a template from the fictional Northstar Labs account.
 
-```markdown
-# Company Research Dossier: Stripe
-
-**URL:** https://stripe.com
-**Generated:** 2026-01-02
-
----
-
-## Executive Summary
-Stripe is a global financial infrastructure company providing APIs and tools
-for online payment processing...
-
-- **Industry:** Financial Technology (FinTech)
-- **Stage:** enterprise
-- **Business Model:** Transaction-based fees plus subscription services
-
----
-
-## Pain Points & Challenges
-**Confidence:** high
-
-- Scaling AI infrastructure for their new payment foundation model
-- Regulatory compliance across 101+ countries for stablecoin accounts
-- Competition from traditional payment processors entering developer space
-
----
-
-## Buying Signals
-**Score:** 88/100
-**Timing:** now
-
-- [positive] Launched AI foundation model for payments (high)
-- [positive] Expanded stablecoin accounts to 101 countries (high)
-- [positive] Active GitHub presence with 80 repositories (medium)
-
----
-
-## Outreach Angles
-
-### Congratulations on the AI payment model launch at Sessions
-- **Connection:** Your expansion into AI-powered payments aligns with our expertise...
-- **CTA:** Would you be open to a 15-minute call to discuss...
+```sh
+node dist/index.js --demo northstar.example --assistant
 ```
 
----
+Keep `analysis.json` beside the original `data.json`. Edit only `question` and `draft`. Preserve `binding` and `quote`. Write a question of 8–350 characters ending in a question mark and a draft of 12–1,200 characters. Omit links, email addresses and unsupported figures.
+
+Use the file path printed by the command in place of the example below.
+
+```sh
+node dist/index.js --analysis "path/to/analysis.json"
+```
+
+The CLI checks the original source, passage and seller profile and writes a new report without another website request. If a newer check exists, it warns you before using the retained one. For a live account, keep the original database available. If the check has been removed, the profile changed or the account no longer qualifies for a draft, generate a fresh template.
+
+</details>
+
+## Data and privacy
+
+This is a **single-user local app**. It listens on `127.0.0.1` and has no sign-in or hosted team sync. Keep it on a trusted computer. Anyone with access to the local workspace or exported files can read their contents.
+
+- **On disk.** SQLite stores profiles, reviews, the research queue and up to 12 recent checks per domain. It preserves the last usable check through extended failures. Removing an account deletes its evidence and reviews across all profiles. Previously exported reports remain on disk.
+- **On the network.** Live research contacts the websites you choose. Importing accounts, running scheduled checks and generating standard drafts make no model requests.
+- **Optional AI.** With an API key configured, **Refine with AI** followed by **Confirm request** sends the company name, buyer role, offer and quoted passage to OpenAI for one potentially billable request. The response can suggest copy. It cannot change the source or priority. Check the wording before using it.
+
+### Configuration
+
+All settings are optional. Copy [`.env.example`](.env.example) to `.env` in the project root, uncomment the settings you need and restart the server. Keep credentials, `.osr/` and `output/` out of version control.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `4317` | Local web server port |
+| `OSR_DB` | `.osr/accounts.sqlite` | SQLite path, relative to the working directory unless absolute |
+| `OPENAI_API_KEY` | Unset | Enables optional draft refinement |
+| `OPENAI_MODEL` | `gpt-5.4-mini` | Model requested for refinement |
 
 ## Troubleshooting
 
-### "TAVILY_API_KEY missing"
-
-Ensure your `.env` file contains the Tavily API key and is in the project root:
-
-```bash
-TAVILY_API_KEY=tvly-dev-...
-```
-
-### "Analysis file not found"
-
-When using `--analysis`, provide the full path to the JSON file:
-
-```bash
-npx tsx src/index.ts https://stripe.com --analysis "./output/stripe.com/2026-01-02.../analysis.json"
-```
-
-### AI assistant not completing the workflow
-
-If your AI assistant doesn't automatically parse the handoff:
-1. Copy the JSON between `<<<ASSISTANT_HANDOFF_START>>>` and `<<<ASSISTANT_HANDOFF_END>>>`
-2. Ask your assistant to create an analysis following the schema
-3. Save the analysis to the path shown in the output
-4. Run the re-run command manually
-
----
+| Symptom | What to check |
+| --- | --- |
+| Startup fails on `node:sqlite` | Check `node --version` in the terminal running the app. Use Node 24+ and rerun `npm ci` and `npm run build`. |
+| The address is already in use | Stop the other instance or set `PORT` to a free port. Run one server per database. |
+| My list is missing | Switch from **Demo data** to **My accounts**. Check the current directory and `OSR_DB` if you launched the CLI elsewhere. |
+| The company mentions a keyword but stays on Watch or Verify | Look at **Sources** for missing dates, a blocked page, a customer story or a mention without a matching action. |
+| There is no draft button | Open the latest review and look for a qualifying, dated opportunity. The earlier demo review is read-only. |
 
 ## Development
 
-```bash
-# Install dependencies
-npm install
+[![Checks](https://github.com/darkzOGx/open-sales-researcher/actions/workflows/checks.yml/badge.svg)](https://github.com/darkzOGx/open-sales-researcher/actions/workflows/checks.yml)
 
-# Run in development
-npx tsx src/index.ts https://example.com
+Use `npm run dev` to run the API with Vite and live frontend updates. The production build serves the compiled React app and API from one Node process.
 
-# Type check
-npm run typecheck
-
-# Build
+```sh
+npm run lint
+npm test
 npm run build
+npx playwright install chromium
+npm run test:ui
 ```
 
----
+The build includes TypeScript checks. Tests use synthetic or recorded inputs and mocked network calls. Playwright launches a separate server with an in-memory database on port `4391`. On Windows it prefers Chrome at the standard installation path. Use `npm run format` to apply the repository’s formatting rules.
 
-## Contributing
+| Where to start | Responsibility |
+| --- | --- |
+| [`web/`](web/) | React workspace, account brief, forms and responsive layout |
+| [`src/research/`](src/research/) | Public website access, HTML extraction and optional writing assistance |
+| [`src/decision.ts`](src/decision.ts) and [`src/workspace.ts`](src/workspace.ts) | Evidence rules, watches, history and profile-specific priorities |
+| [`src/store.ts`](src/store.ts) and [`src/server.ts`](src/server.ts) | SQLite storage, queue, refresh schedule and local API |
+| [`src/cli.ts`](src/cli.ts) and [`src/import.ts`](src/import.ts) | Terminal commands, reports, CSV import and export |
+| [`tests/`](tests/) and [`ui-tests/`](ui-tests/) | Unit, integration and browser scenarios |
 
-We welcome contributions! Please see our contributing guidelines for details.
+### Upgrading from v1
 
-### Areas for Contribution
+Keep any v1 reports you need as an archive. Install Node 24+, follow the [quick start](#quick-start) and import the original company domains. Existing v1 dossiers, scores and analysis files are not migrated. Create fresh assistant templates with `--assistant`. The v2 reader uses company pages and has no dependency on Tavily, RapidAPI or a GitHub token.
 
-- New enrichment sources (LinkedIn, Crunchbase, etc.)
-- Output format templates (CRM integrations, Salesforce, HubSpot)
-- LLM provider integrations
-- Analysis schema improvements
-
----
-
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-
-**[Back to Top](#open-sales-researcher)**
-
-Made with TypeScript, Puppeteer, and AI
-
-</div>
+[Back to quick start](#quick-start)

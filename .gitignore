@@ -14,6 +14,9 @@ coverage
 
 # Research output (contains company data)
 /output
+/.osr
+/test-results
+/playwright-report
 
 # Logs
 *.log

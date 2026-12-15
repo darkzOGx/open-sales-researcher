@@ -1,0 +1,165 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const row = (page: Page, name: string) => page.locator('button.account').filter({ hasText: name })
+const details = (page: Page) => page.getByRole('region', { name: 'Account details' })
+const menu = (page: Page, label: string) => page.getByLabel(label, { exact: true })
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(row(page, 'Northstar Labs')).toBeVisible()
+})
+
+test('traces a recommendation to its source and compares dates and seller profiles', async ({
+  page,
+}) => {
+  const brief = details(page)
+  await row(page, 'Northstar Labs').click()
+  await expect(brief.getByText('Watch condition met')).toBeVisible()
+  await brief.getByRole('button', { name: /Engineering blog/ }).click()
+  await expect(brief.getByRole('button', { name: /^Sources/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(brief.getByText(/northstar\.example\/engineering-blog/)).toBeVisible()
+  await brief.getByRole('button', { name: 'History' }).click()
+  await expect(brief.getByText(/40 services on Amazon ECS/)).toBeVisible()
+  await menu(page, 'Review date').click()
+  await page.getByRole('button', { name: 'Dec 7, 2026' }).click()
+  await expect(row(page, 'Northstar Labs')).toContainText('Watch')
+  await row(page, 'Northstar Labs').click()
+  await expect(menu(page, 'Change priority')).toHaveAttribute('aria-disabled', 'true')
+  await expect(brief.getByRole('button', { name: 'Draft outreach' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Return to latest' }).click()
+  await expect(row(page, 'Northstar Labs')).toContainText('Pursue')
+  await menu(page, 'Seller profile').click()
+  await page.getByRole('button', { name: 'Global payroll' }).click()
+  await expect(row(page, 'Northstar Labs')).toContainText('Watch')
+  await expect(row(page, 'Fieldwork')).toContainText('Pursue')
+  await row(page, 'Fieldwork').click()
+  await brief.getByRole('button', { name: 'Draft outreach' }).click()
+  await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(/first employees/i)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('persists a private note and shortlist choice, then reverses both', async ({ page }) => {
+  const brief = details(page)
+  const note = brief.getByRole('textbox', { name: 'Private note' })
+  await row(page, 'Cove Health').click()
+  await brief.getByRole('button', { name: 'Notes' }).click()
+  await note.fill('Wait for a platform hiring plan.')
+  await brief.getByRole('button', { name: 'Save note' }).click()
+  await expect(page.getByText('Note saved')).toBeVisible()
+  await brief.getByRole('button', { name: 'Add to shortlist' }).click()
+  await expect(brief.getByRole('button', { name: 'Remove from shortlist' })).toBeVisible()
+  await page.reload()
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: /^Shortlist/ })
+    .click()
+  await row(page, 'Cove Health').click()
+  await brief.getByRole('button', { name: 'Notes' }).click()
+  await expect(note).toHaveValue('Wait for a platform hiring plan.')
+  await note.clear()
+  await brief.getByRole('button', { name: 'Save note' }).click()
+  await expect(page.getByText('Note saved')).toBeVisible()
+  await brief.getByRole('button', { name: 'Remove from shortlist' }).click()
+  await expect(row(page, 'Cove Health')).toHaveCount(0)
+})
+
+test('combines priority and search, clears empty results and sorts accounts', async ({ page }) => {
+  await menu(page, 'Filter by priority').click()
+  await page.getByRole('button', { name: /^Verify/ }).click()
+  await expect(row(page, 'Northstar Labs')).toHaveCount(0)
+  await expect(row(page, 'Pine & Co.')).toBeVisible()
+  await page.keyboard.press('/')
+  const search = page.getByRole('searchbox')
+  await expect(search).toBeFocused()
+  await search.fill('Northstar')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(search).toHaveValue('')
+  await expect(row(page, 'Northstar Labs')).toBeVisible()
+  await menu(page, 'Sort accounts').click()
+  await page.getByRole('button', { name: 'Name', exact: true }).click()
+  await expect(page.locator('button.account').first()).toContainText('Cove Health')
+})
+
+test('previews a CSV with duplicate and invalid domains without queuing live research', async ({
+  page,
+}) => {
+  const requests: boolean[] = []
+  await page.route('**/api/import?*', (route) => {
+    const confirmed = route.request().postDataJSON().confirm
+    requests.push(confirmed)
+    return confirmed === false ? route.continue() : route.abort()
+  })
+  await page.getByRole('button', { name: 'Import accounts' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Upload account file').setInputFiles({
+    name: 'companies.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Company,Website\nOne,https://www.alpha.co/\nTwo,alpha.co\nThree,localhost\n'),
+  })
+  await dialog.getByRole('button', { name: 'Preview import' }).click()
+  await expect(dialog.getByRole('status')).toContainText(/1 new.*1 duplicate.*1 invalid/)
+  await dialog.getByText('Skipped rows').click()
+  await expect(dialog.locator('details[open]')).toContainText('localhost')
+  await expect(dialog.getByRole('button', { name: 'Start research' })).toBeEnabled()
+  await dialog.getByRole('textbox').fill('localhost')
+  await expect(dialog.getByRole('status')).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await menu(page, 'Switch workspace').click()
+  await page.getByRole('button', { name: /^My accounts/ }).click()
+  await expect(page.getByRole('heading', { name: 'Start with a target list' })).toBeVisible()
+  expect(requests).toEqual([false])
+})
+
+test('creates an offer and remembers it after reload', async ({ page }) => {
+  const name = 'Global onboarding ' + Date.now()
+  await menu(page, 'Seller profile').click()
+  await page.getByRole('button', { name: 'New profile' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Profile name').fill(name)
+  await dialog.getByLabel('Target buyer').fill('Head of Talent')
+  await dialog.getByLabel('What you sell').fill('We support teams hiring across borders.')
+  await dialog.getByLabel('Signals to look for').fill('first employees')
+  await dialog.getByRole('button', { name: 'Create profile' }).click()
+  await expect(menu(page, 'Seller profile')).toContainText(name)
+  await expect(row(page, 'Fieldwork')).toContainText('Pursue')
+  await page.reload()
+  await expect(menu(page, 'Seller profile')).toContainText(name)
+  await row(page, 'Fieldwork').click()
+  await expect(details(page).getByText(/Ask the Head of Talent/i)).toBeVisible()
+})
+
+test('mobile account view supports a watch, undo and return to the list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const brief = details(page)
+  await row(page, 'Meridian').click()
+  await expect(brief.getByRole('heading', { name: 'Meridian' })).toBeVisible()
+  await brief.getByRole('button', { name: 'Set watch' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Watch phrase').fill('migration deadline')
+  await dialog.getByRole('button', { name: 'Save watch' }).click()
+  await expect(menu(page, 'Change priority')).toContainText('Watch')
+  await brief.getByRole('button', { name: 'Notes' }).click()
+  await brief.getByRole('button', { name: 'Stop watching' }).click()
+  await expect(menu(page, 'Change priority')).toContainText('Pursue')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await brief.getByRole('button', { name: 'Back to accounts' }).click()
+  await expect(row(page, 'Meridian')).toBeVisible()
+})
+
+test('the production panorama loads and the main action stays visible on a short desktop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const picture = await page.request.get('/landscape.webp')
+  expect(picture.headers()['content-type']).toBe('image/webp')
+  await expect(page.getByRole('button', { name: 'Draft outreach' })).toBeInViewport({ ratio: 1 })
+  await menu(page, 'Change priority').click()
+  await page.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(menu(page, 'Change priority')).toContainText('Skip')
+  await expect(details(page).getByRole('heading', { name: 'Northstar Labs' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Draft outreach' })).toHaveCount(0)
+  await menu(page, 'Change priority').click()
+  await page.getByRole('button', { name: /Automatic/ }).click()
+  await expect(menu(page, 'Change priority')).toContainText('Pursue')
+})
