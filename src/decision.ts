@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256Hex } from './hash.js'
 import type { Decision, Page, Profile, Snapshot } from './core.js'
 
 const recentDays = 90
@@ -235,11 +235,7 @@ export function decide(snapshot: Snapshot, profile: Profile, asOf = new Date().t
     const evidence = hit ?? fallback
     const source = evidence?.source ?? null
     const quote = evidence?.quote ?? ''
-    const eventKey = quote
-      ? createHash('sha256')
-          .update(snapshot.domain + '\n' + key(quote))
-          .digest('hex')
-      : ''
+    const eventKey = quote ? sha256Hex(snapshot.domain + '\n' + key(quote)) : ''
     const order = { Pursue: 4, Watch: 3, Verify: 2, Skip: 1 }
     const rank =
       order[status] * 1_000_000 +

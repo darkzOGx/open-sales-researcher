@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowUpRight, Eye, Ban, SearchCheck, Check, ChevronDown, X } from 'lucide-react'
 import type { Account, Status } from '../src/core.js'
 
+export const hosted = import.meta.env.MODE === 'demo'
 export type Modal = 'import' | 'new' | 'edit' | 'draft' | 'watch' | 'remove' | 'refresh' | 'help' | null
 export type View = 'accounts' | 'shortlist' | 'changes'
 export const statuses: Status[] = ['Pursue', 'Watch', 'Verify', 'Skip']
@@ -13,11 +14,12 @@ export const date = (input: string | null, year = false) =>
         month: 'short',
         day: 'numeric',
         year: year ? 'numeric' : undefined,
-        timeZone: input.length === 10 ? 'UTC' : undefined,
+        timeZone: hosted || input.length === 10 ? 'UTC' : undefined,
       })
     : 'Undated'
 
 export async function request<T>(path: string, params: string, body?: unknown): Promise<T> {
+  if (hosted) return (await import('./demo.js')).demoRequest(path, params, body) as T
   const response = await fetch(
     '/api/' + path + '?' + params,
     body === undefined

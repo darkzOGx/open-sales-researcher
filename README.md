@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <strong><a href="https://darkzogx.github.io/open-sales-researcher/">Try the live demo ↗</a></strong> ·
+  <a href="#quick-start">Run locally</a> ·
   <a href="#product-tour">Product tour</a> ·
   <a href="#research-your-own-accounts">Import accounts</a> ·
   <a href="#cli">CLI</a> ·
@@ -20,13 +21,15 @@
 
 Import a list of companies and tell Open Sales Researcher what you sell. It checks company websites for recent announcements, shows the passage behind each opportunity and helps you decide who to contact, who to watch and what to ask. Research and draft templates work **without an API key**.
 
+Choose **Take a tour** in the demo to explore fictional accounts without installing anything or signing in. Try another seller profile, save a shortlist or download a CSV. Choose **Reset demo** to start over.
+
 <p align="center">
   <a href="docs/account-review.png"><img src="docs/account-review.png" width="100%" alt="Cloud migration account review with Northstar Labs selected, the engineering announcement, a watch match and a question for the Head of Platform"></a>
 </p>
 
 ## Quick start
 
-Install [Node.js](https://nodejs.org/) **24 or newer** with npm. The app uses Node’s built-in SQLite support.
+To research real websites, import your own accounts or schedule weekly checks, run the app locally. Install [Node.js](https://nodejs.org/) **24 or newer** with npm. The app uses Node’s built-in SQLite support.
 
 ```sh
 git clone https://github.com/darkzOGx/open-sales-researcher.git
@@ -40,7 +43,7 @@ Open [127.0.0.1:4317](http://127.0.0.1:4317) on the same computer. Leave the ter
 
 ## Product tour
 
-Start in **Demo data**. The 12 companies, their announcements and both December 2026 reviews are fictional. After installation you can explore the demo offline. Select a screenshot to see it at full size.
+Follow along in the [live demo](https://darkzogx.github.io/open-sales-researcher/) or choose **Demo data** in the local app. Both versions include the same 12 fictional companies and two December 2026 reviews. The local version also works offline. Select a screenshot to see it at full size.
 
 ### What changed at Northstar Labs?
 
@@ -195,7 +198,9 @@ The CLI checks the original source, passage and seller profile and writes a new 
 
 ## Data and privacy
 
-This is a **single-user local app**. It listens on `127.0.0.1` and has no sign-in or hosted team sync. Keep it on a trusted computer. Anyone with access to the local workspace or exported files can read their contents.
+The **public demo** runs in the browser. It uses session storage for your profile and reviews when available. It has no account database, website crawler or AI service behind it. Downloaded CSVs remain on your device after a reset.
+
+The **local app** is for a single user. It listens on `127.0.0.1` and has no sign-in or hosted team sync. Keep it on a trusted computer. Anyone with access to the local workspace or exported files can read their contents.
 
 - **On disk.** SQLite stores profiles, reviews, the research queue and up to 12 recent checks per domain. It preserves the last usable check through extended failures. Removing an account deletes its evidence and reviews across all profiles. Previously exported reports remain on disk.
 - **On the network.** Live research contacts the websites you choose. Importing accounts, running scheduled checks and generating standard drafts make no model requests.
@@ -234,9 +239,13 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:ui
+npm run build:demo
+npm run test:demo
 ```
 
 The build includes TypeScript checks. Tests use synthetic or recorded inputs and mocked network calls. Playwright launches a separate server with an in-memory database on port `4391`. On Windows it prefers Chrome at the standard installation path. Use `npm run format` to apply the repository’s formatting rules.
+
+The demo tests serve `dist/demo/` on port `4392` under the GitHub Pages project path. They check the tour, tab isolation, reset and exports, and reject unexpected network requests. After checks pass on `main`, the [workflow](.github/workflows/checks.yml) publishes only that static directory to GitHub Pages.
 
 | Where to start | Responsibility |
 | --- | --- |

@@ -9,7 +9,8 @@ import { csv, parseDomains } from './import.js'
 import { normalizeDomain } from './research/crawl.js'
 import { handoff, parseAssistant } from './research/model.js'
 import type { Store } from './store.js'
-import { account as buildAccount, runCheck, snapshots, workspace } from './workspace.js'
+import { account as buildAccount, snapshots, workspace } from './workspace.js'
+import { runCheck } from './research/check.js'
 
 type Options = {
   out: string

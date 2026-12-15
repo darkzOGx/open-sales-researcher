@@ -6,6 +6,7 @@ const chrome =
 const baseURL = 'http://127.0.0.1:4391'
 export default defineConfig({
   testDir: './ui-tests',
+  testIgnore: 'demo.spec.ts',
   workers: 1,
   retries: 0,
   timeout: 15000,

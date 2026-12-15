@@ -23,10 +23,12 @@ import {
   Zap,
 } from 'lucide-react'
 import type { Account, Page, Review, Workspace } from '../src/core.js'
+import type { Stop } from './demo-actions.js'
 import { date, Logo, Option, Popup, StatusPill, statuses, type Modal } from './ui.js'
 
 type Props = {
   account: Account
+  stop?: Stop
   data: Workspace
   prior: boolean
   open: (m: Modal) => void
@@ -78,7 +80,17 @@ function Source({ page, demo, primary }: { page: Page; demo: boolean; primary: b
 }
 const tabs = ['Brief', 'Sources', 'History', 'Notes'] as const
 type Tab = (typeof tabs)[number]
-export default function Brief({ account: a, data, prior, open, back, save, refresh, busy }: Props) {
+export default function Brief({
+  account: a,
+  data,
+  prior,
+  open,
+  back,
+  save,
+  refresh,
+  busy,
+  stop,
+}: Props) {
   const [tab, setTab] = useState<Tab>('Brief')
   const [note, setNote] = useState(a.review.note)
   useEffect(() => setNote(a.review.note), [a.review.note])
@@ -97,6 +109,9 @@ export default function Brief({ account: a, data, prior, open, back, save, refre
     setTab(t)
     document.querySelector('.brief-scroll')?.scrollTo(0, 0)
   }
+  useEffect(() => {
+    if (stop) jump(stop.tab)
+  }, [stop])
   return (
     <section className="brief panel" aria-label="Account details">
       <button className="mobile-back" onClick={back}>

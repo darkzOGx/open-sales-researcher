@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Binoculars, Check, Copy, FileUp, LoaderCircle, Sparkles } from 'lucide-react'
 import type { Account, ImportResult, Profile, Review, Workspace } from '../src/core.js'
-import { Dialog, request, message, type Modal } from './ui.js'
+import { Dialog, hosted, request, message, type Modal } from './ui.js'
+import { guide } from './demo-actions.js'
 
 type DialogProps = {
   modal: Modal
@@ -233,8 +234,8 @@ export function Forms({ modal, data, params, account: a, close, done }: DialogPr
           {preview && (
             <div className="summary-box" role="status">
               <b>{preview.added.length} new</b> · {preview.duplicates.length}{' '}
-              {preview.duplicates.length === 1 ? 'duplicate' : 'duplicates'} ·{' '}
-              {preview.invalid.length} invalid
+              {preview.duplicates.length === 1 ? 'duplicate' : 'duplicates'} · {preview.invalid.length}{' '}
+              invalid
               {!!preview.added.length && (
                 <p>
                   {preview.added.slice(0, 4).join(', ')}
@@ -439,22 +440,49 @@ export function Forms({ modal, data, params, account: a, close, done }: DialogPr
       )}
       {modal === 'help' && (
         <div className="help">
-          <h3>Research your own list</h3>
-          <p>
-            Choose or create a seller profile, then import public company domains. The demo uses
-            fictional accounts and two fixed review dates.
-          </p>
+          {hosted ? (
+            <>
+              <h3>Try the sample accounts</h3>
+              <p>
+                Use the date menu to compare two weeks. Switch seller profiles to see how the same
+                announcements affect a different offer. Your edits stay in this browser tab.
+              </p>
+            </>
+          ) : (
+            <>
+              <h3>Research your own list</h3>
+              <p>
+                Choose or create a seller profile, then import public company domains. The demo uses
+                fictional accounts and two fixed review dates.
+              </p>
+            </>
+          )}
           <h3>How priorities work</h3>
           <p>
-            We check up to six public pages per company. Pursue requires recent, dated activity matching
-            your signals. Watch means there’s no timely match. Verify flags uncertain evidence. Skip
-            reflects exclusions. Your own decision overrides the suggestion.
+            Pursue requires recent, dated activity matching your signals. Watch means there’s no timely
+            match. Verify flags uncertain evidence. Skip reflects exclusions. Your own decision overrides
+            the suggestion.
           </p>
-          <h3>What changes</h3>
-          <p>
-            Refresh imported accounts manually or enable weekly checks. Reviews and notes stay on this
-            computer, separate for each seller profile. This tool never sends email.
-          </p>
+          {hosted ? (
+            <>
+              <h3>Use your own accounts</h3>
+              <p>
+                Real website research, imports and scheduled checks are available in the{' '}
+                <a href={guide} target="_blank" rel="noreferrer">
+                  local app
+                </a>
+                . This demo uses fictional data and never sends messages.
+              </p>
+            </>
+          ) : (
+            <>
+              <h3>What changes</h3>
+              <p>
+                Refresh imported accounts manually or enable weekly checks. Reviews and notes stay on
+                this computer, separate for each seller profile. This tool never sends email.
+              </p>
+            </>
+          )}
         </div>
       )}
       {error && (

@@ -438,6 +438,7 @@ nav svg {
 .hero-line summary svg:last-child {
   width: 12px;
 }
+.demo-label,
 .space-switch > summary {
   border: 1px solid #bcd2c3;
   line-height: 1;
@@ -450,6 +451,40 @@ nav svg {
 }
 .space-switch > summary:hover {
   background: white;
+}
+.demo-label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.tour-stops {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.tour-stops button {
+  display: flex;
+  gap: 14px;
+  text-align: left;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  color: var(--green);
+}
+.tour-stops button:hover {
+  background: var(--pale);
+}
+.tour-stops b {
+  font-weight: 650;
+}
+.tour-stops small {
+  display: block;
+  margin-top: 4px;
+}
+.tour-stops svg:first-child {
+  width: 21px;
+  height: 21px;
 }
 .space-dot {
   width: 6px;
@@ -1607,6 +1642,13 @@ footer {
     gap: 8px;
     flex-wrap: wrap;
   }
+  .demo-actions .demo-reset span {
+    display: none;
+  }
+  .demo-actions .demo-reset {
+    width: 40px;
+    padding: 0;
+  }
   .list-title {
     padding: 15px 15px 0;
   }
@@ -1760,6 +1802,9 @@ footer {
 }
 
 @media (max-width: 365px) {
+  .demo-actions .btn:not(.demo-reset) svg {
+    display: none;
+  }
   .brand {
     font-size: 0;
   }

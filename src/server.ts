@@ -4,7 +4,8 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import type { Store } from './store.js'
-import { runCheck, saveReview, snapshots, workspace } from './workspace.js'
+import { saveReview, snapshots, workspace } from './workspace.js'
+import { runCheck } from './research/check.js'
 import { assist } from './research/model.js'
 import { parseDomains, csv } from './import.js'
 import { resultList } from './core.js'
@@ -142,6 +143,7 @@ export async function serve(store: Store, port: number, dev = false, check = run
         if (path === 'progress') return send({ pending: store.pending().length, paused })
         const data = workspace(store, profileId, demo, prior)
         if (path === 'workspace') {
+          data.canAssist = !!process.env.OPENAI_API_KEY?.trim()
           // History only displays the matched excerpt. Keep complete snapshots on disk.
           for (const a of data.accounts)
             for (const h of a.history)

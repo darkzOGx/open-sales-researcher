@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { sha256Hex } from './hash.js'
 import {
   emptyReview,
   type Account,
@@ -11,9 +11,20 @@ import {
 import { defaults, demoDate, examplesByDomain, previousDate } from './demo.js'
 import { decide } from './decision.js'
 import type { Store } from './store.js'
-import { crawl } from './research/crawl.js'
 
-export function seed(store: Store) {
+export type WorkspaceStore = Pick<
+  Store,
+  | 'profiles'
+  | 'saveProfile'
+  | 'getReview'
+  | 'saveReview'
+  | 'pending'
+  | 'domains'
+  | 'snapshots'
+  | 'nextRefresh'
+>
+
+export function seed(store: WorkspaceStore) {
   if (store.profiles().length) return
   for (const profile of defaults) store.saveProfile(profile)
   store.saveReview('cloud', 'northstar.example', {
@@ -27,19 +38,16 @@ export function seed(store: Store) {
     store.saveReview('cloud', domain, { ...emptyReview(), saved: true })
 }
 
-export function snapshots(store: Store, domain: string, demo: boolean): Snapshot[] {
+export function snapshots(store: WorkspaceStore, domain: string, demo: boolean): Snapshot[] {
   return demo ? (examplesByDomain.get(domain) ?? []) : store.snapshots(domain)
 }
 const usable = (s: Snapshot) => s.pages.some((p) => p.status === 'ok' && p.passages.length > 0)
 const hasEvent = (d: Decision) => d.status === 'Pursue' && d.eventKey
 const signature = (profile: Profile, d: Decision) =>
-  createHash('sha256')
-    .update(JSON.stringify([profile, d.status, d.eventKey]))
-    .digest('hex')
-    .slice(0, 24)
+  sha256Hex(JSON.stringify([profile, d.status, d.eventKey])).slice(0, 24)
 const watched = (review: Review, profile: Profile) => ({ ...profile, signals: [review.watch] })
 export function saveReview(
-  store: Store,
+  store: WorkspaceStore,
   domain: string,
   profile: Profile,
   demo: boolean,
@@ -176,7 +184,12 @@ export function account(checks: Snapshot[], profile: Profile, review: Review, as
   }
 }
 const priority = { Pursue: 0, Watch: 1, Verify: 2, Skip: 3 }
-export function workspace(store: Store, profileId?: string, demo = false, prior = false): Workspace {
+export function workspace(
+  store: WorkspaceStore,
+  profileId?: string,
+  demo = false,
+  prior = false,
+): Workspace {
   const saved = store.profiles()
   const profiles = saved.length ? saved : defaults
   const profile = profiles.find((p) => p.id === profileId) || profiles[0]
@@ -210,32 +223,8 @@ export function workspace(store: Store, profileId?: string, demo = false, prior 
     demo,
     pending: pending.size,
     total: live.length,
-    canAssist: !!process.env.OPENAI_API_KEY?.trim(),
+    canAssist: false,
     asOf,
     nextRefresh: store.nextRefresh(),
   }
-}
-export async function runCheck(store: Store, domain: string) {
-  let result: Snapshot
-  try {
-    result = await crawl(domain)
-  } catch {
-    result = {
-      domain,
-      name: domain,
-      checkedAt: new Date().toISOString(),
-      pages: [
-        {
-          kind: 'Homepage',
-          status: 'failed',
-          title: 'Homepage',
-          passages: [],
-          publishedAt: null,
-          url: 'https://' + domain + '/',
-          error: 'Could not complete this website check.',
-        },
-      ],
-    }
-  }
-  store.finish(result)
 }

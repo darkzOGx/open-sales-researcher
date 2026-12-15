@@ -14,17 +14,20 @@
   "scripts": {
     "dev": "tsx src/index.ts serve --dev",
     "build": "npm run typecheck && tsc -p tsconfig.server.json && vite build",
+    "build:demo": "vite build --mode demo",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js serve",
     "research": "tsx src/index.ts",
     "test": "vitest run",
     "lint": "eslint src web tests ui-tests",
     "format": "prettier --write src web tests ui-tests scripts *.config.ts eslint.config.js tsconfig*.json",
-    "test:ui": "playwright test"
+    "test:ui": "playwright test",
+    "test:demo": "playwright test --config playwright.demo.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
     "@fontsource-variable/manrope": "^5.2.0",
+    "@noble/hashes": "^2.5.0",
     "cheerio": "^1.1.0",
     "commander": "^14.0.0",
     "csv-parse": "^7.0.3",

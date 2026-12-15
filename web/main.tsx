@@ -31,7 +31,9 @@ import type { Account, Workspace, Review } from '../src/core.js'
 import { resultList, type Filter } from '../src/core.js'
 import { Forms } from './forms.js'
 import Brief from './brief.js'
+import DemoActions, { type Stop } from './demo-actions.js'
 import {
+  hosted,
   Logo,
   request,
   message,
@@ -49,24 +51,26 @@ const nav = [
   ['changes', 'Changes', Activity],
 ] as const
 const titles = { accounts: 'Account review', shortlist: 'Shortlist', changes: 'What changed' }
-const storage = 'osr-v2'
+const storage = hosted ? 'open-sales-researcher:demo:' : 'osr-v2'
 const getPref = (name: string) => {
   try {
-    return localStorage.getItem(storage + name)
+    return (hosted ? sessionStorage : localStorage).getItem(storage + name)
   } catch {
     return null
   }
 }
 const putPref = (name: string, value: string) => {
   try {
-    localStorage.setItem(storage + name, value)
+    const store = hosted ? sessionStorage : localStorage
+    store.setItem(storage + name, value)
   } catch {
     /* session only */
   }
 }
 function App() {
   const [profile, setProfile] = useState(() => getPref('profile') || 'cloud')
-  const [demo, setDemo] = useState(() => getPref('demo') !== '0')
+  const [demo, setDemo] = useState(() => hosted || getPref('demo') !== '0')
+  const [stop, setStop] = useState<Stop>()
   const [prior, setPrior] = useState(false)
   const [data, setData] = useState<Workspace>()
   const [version, reload] = useState(0)
@@ -162,7 +166,7 @@ function App() {
   if (!data || error)
     return (
       <div className="splash">
-        <img src="/mark.svg" alt="" />
+        <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
         <h2>Open Sales Researcher</h2>
         {error ? (
           <>
@@ -188,6 +192,7 @@ function App() {
   const numbers = { accounts: accounts.length, changes, shortlist }
   const pursue = accounts.filter((a) => a.decision.status === 'Pursue').length
   const changeView = (value: View) => {
+    setStop(undefined)
     setView(value)
     setFilter('All')
     setQuery('')
@@ -201,6 +206,7 @@ function App() {
     changeView('accounts')
   }
   const switchProfile = (id: string) => {
+    setStop(undefined)
     setProfile(id)
     putPref('profile', id)
     setQuery('')
@@ -233,6 +239,7 @@ function App() {
     return action('review', { domain: account.domain, patch }, text)
   }
   const pick = (row: Account) => {
+    setStop(undefined)
     setSelected(row.domain)
     showDetail(true)
     if (window.matchMedia('(max-width:850px)').matches) window.scrollTo(0, 0)
@@ -249,7 +256,7 @@ function App() {
       <header className="topbar">
         <div className="wrap top">
           <button className="brand" onClick={() => changeView('accounts')}>
-            <img src="/mark.svg" alt="" />
+            <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
             Open Sales <span>Researcher</span>
           </button>
           <nav>
@@ -316,26 +323,33 @@ function App() {
         <div className="hero">
           <div className="wrap">
             <div className="hero-line">
-              <Popup
-                label="Switch workspace"
-                className="space-switch"
-                left
-                button={
-                  <>
-                    <span className="space-dot" />
-                    {demo ? 'Demo data' : 'My accounts'}
-                    <ChevronDown />
-                  </>
-                }
-              >
-                <span className="menu-heading">Workspace</span>
-                <Option selected={demo} onClick={() => setSpace(true)}>
-                  Demo data
-                </Option>
-                <Option selected={!demo} onClick={() => setSpace(false)}>
-                  My accounts · {data.total}
-                </Option>
-              </Popup>
+              {hosted ? (
+                <span className="demo-label">
+                  <span className="space-dot" />
+                  Live demo
+                </span>
+              ) : (
+                <Popup
+                  label="Switch workspace"
+                  className="space-switch"
+                  left
+                  button={
+                    <>
+                      <span className="space-dot" />
+                      {demo ? 'Demo data' : 'My accounts'}
+                      <ChevronDown />
+                    </>
+                  }
+                >
+                  <span className="menu-heading">Workspace</span>
+                  <Option selected={demo} onClick={() => setSpace(true)}>
+                    Demo data
+                  </Option>
+                  <Option selected={!demo} onClick={() => setSpace(false)}>
+                    My accounts · {data.total}
+                  </Option>
+                </Popup>
+              )}
               {demo ? (
                 <Popup
                   label="Review date"
@@ -365,34 +379,65 @@ function App() {
               )}
             </div>
             <h1>{titles[view]}</h1>
-            <div className="hero-actions">
-              {prior ? (
-                <button className="btn primary" onClick={() => setSpace(true)}>
-                  Return to latest <ArrowRight />
-                </button>
-              ) : (
-                <button className="btn primary" onClick={() => open('import')}>
-                  <Plus />
-                  Import accounts
-                </button>
-              )}
-              {!demo && !!data.total && (
-                <button className="btn" onClick={() => open('refresh')}>
-                  <RefreshCw className={data.pending ? 'spin' : ''} />
-                  {data.pending
-                    ? data.pending + ' pending'
-                    : data.nextRefresh
-                      ? 'Weekly refresh'
-                      : 'Refresh'}
-                </button>
-              )}
-              {shown.length > 0 && (
-                <a className="btn secondary" href={'/api/export?' + params + '&' + exportQuery} download>
-                  <Download />
-                  Export CSV
-                </a>
-              )}
-            </div>
+            {hosted ? (
+              <div className="hero-actions demo-actions">
+                <DemoActions
+                  rows={shown}
+                  prior={prior}
+                  latest={() => setSpace(true)}
+                  visit={(next) => {
+                    changeView('accounts')
+                    switchProfile(next.profile)
+                    setSelected(next.domain)
+                    setStop({ ...next })
+                    showDetail(true)
+                    window.scrollTo(0, 0)
+                  }}
+                  reset={async () => {
+                    await request('reset', params)
+                    setData(undefined)
+                    switchProfile('cloud')
+                    setSpace(true)
+                    setSort('Priority')
+                    reload((x) => x + 1)
+                    setToast('Demo restored')
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="hero-actions">
+                {prior ? (
+                  <button className="btn primary" onClick={() => setSpace(true)}>
+                    Return to latest <ArrowRight />
+                  </button>
+                ) : (
+                  <button className="btn primary" onClick={() => open('import')}>
+                    <Plus />
+                    Import accounts
+                  </button>
+                )}
+                {!demo && !!data.total && (
+                  <button className="btn" onClick={() => open('refresh')}>
+                    <RefreshCw className={data.pending ? 'spin' : ''} />
+                    {data.pending
+                      ? data.pending + ' pending'
+                      : data.nextRefresh
+                        ? 'Weekly refresh'
+                        : 'Refresh'}
+                  </button>
+                )}
+                {shown.length > 0 && (
+                  <a
+                    className="btn secondary"
+                    href={'/api/export?' + params + '&' + exportQuery}
+                    download
+                  >
+                    <Download />
+                    Export CSV
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div className="wrap body">
@@ -526,6 +571,11 @@ function App() {
                   key={account.domain + data.profile.id + (data.demo ? data.asOf : '')}
                   data={data}
                   account={account}
+                  stop={
+                    stop?.profile === data.profile.id && stop?.domain === account.domain
+                      ? stop
+                      : undefined
+                  }
                   prior={prior}
                   open={open}
                   back={() => showDetail(false)}
